@@ -170,7 +170,7 @@ function Feed() {
         </Stack>
       </Container>
       <Fab
-        color="primary"
+        color="default"
         aria-label="Create post"
         onClick={() => setCreateDialogOpen(true)}
         sx={{
@@ -178,7 +178,15 @@ function Feed() {
           right: { xs: 20, sm: 32 },
           bottom: { xs: 20, sm: 32 },
           zIndex: (theme) => theme.zIndex.fab,
-          boxShadow: "0 6px 24px rgba(30, 136, 229, 0.4)",
+          width: 60,
+          height: 60,
+          bgcolor: "background.paper",
+          color: "primary.main",
+          border: 1,
+          borderColor: "primary.main",
+          "&:hover": {
+            bgcolor: "background.paper",
+          },
         }}
       >
         <AddRoundedIcon />

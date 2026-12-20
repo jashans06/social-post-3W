@@ -2,8 +2,7 @@ import { useState } from "react";
 import {
   Alert,
   Box,
-  Button,
-  Divider,
+  IconButton,
   Stack,
   TextField,
   Typography,
@@ -12,30 +11,11 @@ import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import api from "../api/axios.js";
 import { getTimeAgo } from "../utils/timeAgo.js";
 
-function getLikedByMessage(likes) {
-  if (likes.length === 0) {
-    return "";
-  }
-
-  if (likes.length === 1) {
-    return `Liked by ${likes[0]}`;
-  }
-
-  if (likes.length === 2) {
-    return `Liked by ${likes[0]} and ${likes[1]}`;
-  }
-
-  const othersCount = likes.length - 2;
-  const othersLabel = othersCount === 1 ? "other" : "others";
-  return `Liked by ${likes[0]}, ${likes[1]} and ${othersCount} ${othersLabel}`;
-}
-
 function CommentSection({ post, onPostUpdated }) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const comments = post.comments || [];
-  const likes = post.likes || [];
   const trimmedText = text.trim();
 
   const handleSubmit = async (event) => {
@@ -64,29 +44,36 @@ function CommentSection({ post, onPostUpdated }) {
   };
 
   return (
-    <Box sx={{ px: 2, pb: 2 }}>
-      <Divider sx={{ mb: 2 }} />
-
-      {likes.length > 0 && (
-        <Typography
-          variant="caption"
-          color="text.secondary"
-          sx={{ display: "block", mb: 1.5 }}
-        >
-          {getLikedByMessage(likes)}
-        </Typography>
-      )}
-
+    <Box
+      sx={{
+        mx: { xs: 1.5, sm: 2.5 },
+        mb: { xs: 1.5, sm: 2.5 },
+        p: { xs: 1.5, sm: 2 },
+        border: 1,
+        borderColor: "divider",
+        borderRadius: "16px",
+        bgcolor: "background.default",
+      }}
+    >
       <Stack spacing={1.5} sx={{ mb: 2 }}>
         {comments.map((comment, index) => (
           <Box key={`${comment.createdAt}-${index}`}>
             <Typography variant="body2">
-              <Box component="span" sx={{ fontWeight: 700, mr: 0.75 }}>
+              <Box
+                component="span"
+                sx={{ color: "text.primary", fontWeight: 700, mr: 0.75 }}
+              >
                 {comment.username}
               </Box>
-              {comment.text}
+              <Box component="span" sx={{ color: "text.secondary" }}>
+                {comment.text}
+              </Box>
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: "block", mt: 0.25 }}
+            >
               {getTimeAgo(comment.createdAt)}
             </Typography>
           </Box>
@@ -108,6 +95,7 @@ function CommentSection({ post, onPostUpdated }) {
         component="form"
         direction="row"
         spacing={1}
+        alignItems="center"
         onSubmit={handleSubmit}
       >
         <TextField
@@ -117,15 +105,32 @@ function CommentSection({ post, onPostUpdated }) {
           onChange={(event) => setText(event.target.value)}
           placeholder="Write a comment..."
           inputProps={{ "aria-label": "Write a comment" }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              borderRadius: "14px",
+              bgcolor: "background.paper",
+            },
+          }}
         />
-        <Button
+        <IconButton
           type="submit"
-          variant="contained"
-          endIcon={<SendRoundedIcon />}
+          aria-label="Send comment"
           disabled={!trimmedText || sending}
+          sx={{
+            flexShrink: 0,
+            width: 44,
+            height: 44,
+            bgcolor: "primary.main",
+            color: "primary.contrastText",
+            "&:hover": { bgcolor: "primary.dark" },
+            "&.Mui-disabled": {
+              bgcolor: "action.disabledBackground",
+              color: "action.disabled",
+            },
+          }}
         >
-          Send
-        </Button>
+          <SendRoundedIcon />
+        </IconButton>
       </Stack>
     </Box>
   );

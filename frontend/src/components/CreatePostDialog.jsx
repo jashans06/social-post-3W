@@ -122,10 +122,28 @@ function CreatePostDialog({ open, onClose, onPostCreated }) {
       maxWidth="sm"
       fullScreen={fullScreen}
       aria-labelledby="create-post-title"
+      sx={{
+        "& .MuiBackdrop-root": {
+          backdropFilter: "blur(8px)",
+          WebkitBackdropFilter: "blur(8px)",
+          backgroundColor: (currentTheme) =>
+            `${currentTheme.palette.background.default}b8`,
+          transition:
+            "backdrop-filter 180ms ease, background-color 180ms ease",
+        },
+      }}
     >
       <DialogTitle
         id="create-post-title"
-        sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          px: { xs: 2.5, sm: 3 },
+          pt: 3,
+          fontSize: "1.35rem",
+          fontWeight: 800,
+        }}
       >
         Create post
         <IconButton
@@ -138,7 +156,7 @@ function CreatePostDialog({ open, onClose, onPostCreated }) {
         </IconButton>
       </DialogTitle>
 
-      <DialogContent>
+      <DialogContent sx={{ px: { xs: 2.5, sm: 3 }, py: 2 }}>
         {errorMessage && (
           <Alert severity="error" sx={{ mb: 2 }}>
             {errorMessage}
@@ -154,9 +172,12 @@ function CreatePostDialog({ open, onClose, onPostCreated }) {
           value={text}
           onChange={(event) => setText(event.target.value)}
           inputProps={{ "aria-label": "What's on your mind?" }}
+          sx={{
+            "& .MuiOutlinedInput-root": { alignItems: "flex-start" },
+          }}
         />
 
-        <Box sx={{ mt: 2 }}>
+        <Box sx={{ mt: 2.5 }}>
           <Button
             component="label"
             variant="outlined"
@@ -185,7 +206,7 @@ function CreatePostDialog({ open, onClose, onPostCreated }) {
                 width: "100%",
                 maxHeight: 360,
                 objectFit: "contain",
-                borderRadius: 2,
+                borderRadius: "20px",
                 bgcolor: "background.default",
               }}
             />
@@ -198,6 +219,9 @@ function CreatePostDialog({ open, onClose, onPostCreated }) {
                 top: 8,
                 right: 8,
                 bgcolor: "background.paper",
+                border: 1,
+                borderColor: "divider",
+                "&:hover": { bgcolor: "background.default" },
               }}
             >
               <DeleteOutlineRoundedIcon />
@@ -206,7 +230,7 @@ function CreatePostDialog({ open, onClose, onPostCreated }) {
         )}
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, pb: 2 }}>
+      <DialogActions sx={{ px: { xs: 2.5, sm: 3 }, pb: 3, pt: 1 }}>
         <Button onClick={handleClose} disabled={sending}>
           Cancel
         </Button>

@@ -5,6 +5,7 @@ import {
   Card,
   CardActions,
   CardContent,
+  Divider,
   IconButton,
   Stack,
   Typography,
@@ -12,6 +13,7 @@ import {
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
 import FavoriteBorderRoundedIcon from "@mui/icons-material/FavoriteBorderRounded";
 import FavoriteRoundedIcon from "@mui/icons-material/FavoriteRounded";
+import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
 import api from "../api/axios.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getTimeAgo } from "../utils/timeAgo.js";
@@ -56,30 +58,65 @@ function PostCard({ post, onPostUpdated }) {
   };
 
   return (
-    <Card sx={{ overflow: "hidden", borderRadius: "20px" }}>
-      <CardContent sx={{ pb: 1 }}>
+    <Card
+      sx={{
+        overflow: "hidden",
+        "&:hover": { borderColor: "primary.dark" },
+      }}
+    >
+      <CardContent sx={{ p: { xs: 2, sm: 2.5 }, pb: "16px !important" }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Avatar
+          <Box
             sx={{
-              width: 44,
-              height: 44,
-              bgcolor: "primary.main",
-              fontWeight: 700,
+              width: 52,
+              height: 52,
+              flexShrink: 0,
+              boxSizing: "border-box",
+              display: "grid",
+              placeItems: "center",
+              borderRadius: "50%",
+              p: "2px",
+              background: (currentTheme) =>
+                `linear-gradient(135deg, ${currentTheme.palette.primary.light}, ${currentTheme.palette.primary.dark})`,
             }}
           >
-            {username.trim().charAt(0).toUpperCase() || "U"}
-          </Avatar>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography fontWeight={700}>{username}</Typography>
+            <Avatar
+              sx={{
+                width: 48,
+                height: 48,
+                bgcolor: "background.default",
+                color: "text.primary",
+                border: "2px solid",
+                borderColor: "background.paper",
+                fontWeight: 700,
+              }}
+            >
+              {username.trim().charAt(0).toUpperCase() || "U"}
+            </Avatar>
+          </Box>
+          <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+            <Typography fontWeight={800} lineHeight={1.25}>
+              {username}
+            </Typography>
             <Typography variant="caption" color="text.secondary">
               {getTimeAgo(post.createdAt)}
             </Typography>
           </Box>
+          <MoreHorizRoundedIcon
+            aria-hidden="true"
+            sx={{ mt: 0.5, color: "text.secondary" }}
+          />
         </Stack>
 
         {post.text && (
           <Typography
-            sx={{ mt: 2, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+            sx={{
+              mt: 2,
+              fontSize: "1rem",
+              lineHeight: 1.65,
+              whiteSpace: "pre-wrap",
+              overflowWrap: "anywhere",
+            }}
           >
             {post.text}
           </Typography>
@@ -87,29 +124,49 @@ function PostCard({ post, onPostUpdated }) {
       </CardContent>
 
       {post.image && (
-        <Box
-          component="img"
-          src={post.image}
-          alt={`Post by ${username}`}
-          sx={{
-            display: "block",
-            width: "100%",
-            maxHeight: 500,
-            objectFit: "contain",
-            bgcolor: "background.default",
-          }}
-        />
+        <Box sx={{ px: { xs: 2, sm: 2.5 }, pb: 2 }}>
+          <Box
+            component="img"
+            src={post.image}
+            alt={`Post by ${username}`}
+            sx={{
+              display: "block",
+              width: "100%",
+              maxHeight: 500,
+              objectFit: "contain",
+              bgcolor: "background.default",
+              borderRadius: "20px",
+            }}
+          />
+        </Box>
       )}
 
-      <CardActions sx={{ px: 2, py: 1 }}>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <Stack direction="row" spacing={0.5} alignItems="center">
+      <Divider />
+      <CardActions
+        sx={{
+          minHeight: 64,
+          px: { xs: 2, sm: 2.5 },
+          py: 1,
+          display: "flex",
+          alignItems: "center",
+        }}
+      >
+        <Stack direction="row" spacing={2.5} alignItems="center">
+          <Stack
+            direction="row"
+            spacing={0.5}
+            alignItems="center"
+            sx={{ minHeight: 40 }}
+          >
             <IconButton
               aria-label={userLiked ? "Unlike post" : "Like post"}
               onClick={toggleLike}
               disabled={likePending}
-              size="small"
-              sx={{ color: userLiked ? "#ef5350" : "text.secondary" }}
+              sx={{
+                color: userLiked ? "error.main" : "text.secondary",
+                "& .MuiSvgIcon-root": { transition: "transform 140ms ease" },
+                "&:active .MuiSvgIcon-root": { transform: "scale(1.2)" },
+              }}
             >
               {userLiked ? (
                 <FavoriteRoundedIcon />
@@ -117,22 +174,36 @@ function PostCard({ post, onPostUpdated }) {
                 <FavoriteBorderRoundedIcon />
               )}
             </IconButton>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              component="span"
+              variant="body2"
+              color="text.secondary"
+              sx={{ display: "inline-flex", alignItems: "center", minHeight: 40, lineHeight: 1 }}
+            >
               {(post.likes || []).length}
             </Typography>
           </Stack>
 
-          <Stack direction="row" spacing={0.5} alignItems="center">
+          <Stack
+            direction="row"
+            spacing={0.5}
+            alignItems="center"
+            sx={{ minHeight: 40 }}
+          >
             <IconButton
               aria-label="Toggle comments"
               aria-expanded={commentsOpen}
               onClick={() => setCommentsOpen((open) => !open)}
-              size="small"
-              sx={{ color: "text.secondary" }}
+              sx={{ color: commentsOpen ? "primary.main" : "text.secondary" }}
             >
               <ChatBubbleOutlineRoundedIcon />
             </IconButton>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              component="span"
+              variant="body2"
+              color="text.secondary"
+              sx={{ display: "inline-flex", alignItems: "center", minHeight: 40, lineHeight: 1 }}
+            >
               {(post.comments || []).length}
             </Typography>
           </Stack>
