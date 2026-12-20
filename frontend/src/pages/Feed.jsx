@@ -4,11 +4,14 @@ import {
   Button,
   CircularProgress,
   Container,
+  Fab,
   Stack,
   Typography,
 } from "@mui/material";
+import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import Navbar from "../components/Navbar.jsx";
 import PostCard from "../components/PostCard.jsx";
+import CreatePostDialog from "../components/CreatePostDialog.jsx";
 import api from "../api/axios.js";
 
 const PAGE_SIZE = 5;
@@ -29,6 +32,7 @@ function Feed() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,7 +45,12 @@ function Feed() {
         });
         const data = response.data;
 
-        setPosts(data.posts.reduceRight(addPostToTop, []));
+        setPosts((currentPosts) =>
+          currentPosts.reduceRight(
+            addPostToTop,
+            data.posts.reduceRight(addPostToTop, [])
+          )
+        );
         setCurrentPage(data.currentPage);
         setHasMore(data.hasMore);
       } catch (error) {
@@ -66,6 +75,11 @@ function Feed() {
     setPosts((currentPosts) => replacePost(currentPosts, updatedPost));
   };
 
+  const addPost = (newPost) => {
+    setPosts((currentPosts) => addPostToTop(currentPosts, newPost));
+    setErrorMessage("");
+  };
+
   const loadMorePosts = async () => {
     if (loadingMore || !hasMore) {
       return;
@@ -80,7 +94,13 @@ function Feed() {
       });
       const data = response.data;
 
-      setPosts((currentPosts) => [...currentPosts, ...data.posts]);
+      setPosts((currentPosts) => {
+        const existingIds = new Set(currentPosts.map((post) => post._id));
+        const newPosts = data.posts.filter(
+          (post) => !existingIds.has(post._id)
+        );
+        return [...currentPosts, ...newPosts];
+      });
       setCurrentPage(data.currentPage);
       setHasMore(data.hasMore);
     } catch (error) {
@@ -149,6 +169,25 @@ function Feed() {
           )}
         </Stack>
       </Container>
+      <Fab
+        color="primary"
+        aria-label="Create post"
+        onClick={() => setCreateDialogOpen(true)}
+        sx={{
+          position: "fixed",
+          right: { xs: 20, sm: 32 },
+          bottom: { xs: 20, sm: 32 },
+          zIndex: (theme) => theme.zIndex.fab,
+          boxShadow: "0 6px 24px rgba(30, 136, 229, 0.4)",
+        }}
+      >
+        <AddRoundedIcon />
+      </Fab>
+      <CreatePostDialog
+        open={createDialogOpen}
+        onClose={() => setCreateDialogOpen(false)}
+        onPostCreated={addPost}
+      />
     </>
   );
 }
