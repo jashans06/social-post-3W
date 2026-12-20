@@ -4,6 +4,7 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const postRoutes = require("./routes/postRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -14,6 +15,7 @@ app.use(express.json({ limit: "5mb" }));
 
 // Mount account signup and login endpoints.
 app.use("/api/auth", authRoutes);
+app.use("/api/posts", postRoutes);
 
 // Confirm that the API is running.
 app.get("/", (req, res) => {
