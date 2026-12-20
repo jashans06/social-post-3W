@@ -5,7 +5,7 @@ import api from "../api/axios.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function Signup() {
-  const { user, login } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -29,13 +29,15 @@ function Signup() {
     setLoading(true);
 
     try {
-      const response = await api.post("/auth/signup", {
+      await api.post("/auth/signup", {
         username: username.trim(),
         email: email.trim(),
         password,
       });
-      login(response.data);
-      navigate("/", { replace: true });
+      navigate("/login", {
+        replace: true,
+        state: { signupSuccess: true },
+      });
     } catch (error) {
       setErrorMessage(
         error.response?.data?.message ||

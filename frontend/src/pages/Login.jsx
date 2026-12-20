@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Alert, Button, Container, Form, Spinner } from "react-bootstrap";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import api from "../api/axios.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 function Login() {
   const { user, login } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,6 +43,11 @@ function Login() {
           <h2 className="auth-heading">Welcome back</h2>
           <p className="auth-subtitle">Log in to continue to your feed.</p>
 
+          {location.state?.signupSuccess && (
+            <Alert variant="success">
+              Your account was created successfully. Log in to continue.
+            </Alert>
+          )}
           {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
 
           <Form onSubmit={handleSubmit}>

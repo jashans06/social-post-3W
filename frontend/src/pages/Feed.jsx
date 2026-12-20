@@ -1,13 +1,155 @@
-import { Container, Typography } from "@mui/material";
+import { useEffect, useState } from "react";
+import {
+  Alert,
+  Button,
+  CircularProgress,
+  Container,
+  Stack,
+  Typography,
+} from "@mui/material";
+import Navbar from "../components/Navbar.jsx";
+import PostCard from "../components/PostCard.jsx";
+import api from "../api/axios.js";
+
+const PAGE_SIZE = 5;
+
+// Keep new posts at the top and replace existing posts by their database id.
+const addPostToTop = (posts, newPost) => [
+  newPost,
+  ...posts.filter((post) => post._id !== newPost._id),
+];
+
+const replacePost = (posts, updatedPost) =>
+  posts.map((post) => (post._id === updatedPost._id ? updatedPost : post));
 
 function Feed() {
+  const [posts, setPosts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadFirstPage = async () => {
+      try {
+        const response = await api.get("/posts", {
+          params: { page: 1, limit: PAGE_SIZE },
+          signal: controller.signal,
+        });
+        const data = response.data;
+
+        setPosts(data.posts.reduceRight(addPostToTop, []));
+        setCurrentPage(data.currentPage);
+        setHasMore(data.hasMore);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setErrorMessage(
+            error.response?.data?.message || "Unable to load posts."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadFirstPage();
+    return () => controller.abort();
+  }, []);
+
+  // Expose an update helper to cards that later add like or comment actions.
+  const updatePost = (updatedPost) => {
+    setPosts((currentPosts) => replacePost(currentPosts, updatedPost));
+  };
+
+  const loadMorePosts = async () => {
+    if (loadingMore || !hasMore) {
+      return;
+    }
+
+    setLoadingMore(true);
+    setErrorMessage("");
+
+    try {
+      const response = await api.get("/posts", {
+        params: { page: currentPage + 1, limit: PAGE_SIZE },
+      });
+      const data = response.data;
+
+      setPosts((currentPosts) => [...currentPosts, ...data.posts]);
+      setCurrentPage(data.currentPage);
+      setHasMore(data.hasMore);
+    } catch (error) {
+      setErrorMessage(
+        error.response?.data?.message || "Unable to load more posts."
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
   return (
-    <Container sx={{ py: 6 }}>
-      <Typography variant="h4">Social Feed</Typography>
-      <Typography color="text.secondary">
-        The feed will be added next.
-      </Typography>
-    </Container>
+    <>
+      <Navbar />
+      <Container maxWidth="sm" sx={{ py: 4 }}>
+        <Stack spacing={2.5}>
+          {errorMessage && (
+            <Alert severity="error" onClose={() => setErrorMessage("")}>
+              {errorMessage}
+            </Alert>
+          )}
+
+          {loading ? (
+            <Stack alignItems="center" justifyContent="center" sx={{ py: 10 }}>
+              <CircularProgress aria-label="Loading posts" />
+            </Stack>
+          ) : posts.length === 0 ? (
+            <Typography
+              color="text.secondary"
+              sx={{ py: 8, textAlign: "center" }}
+            >
+              No posts yet. Be the first to share something!
+            </Typography>
+          ) : (
+            <>
+              {posts.map((post) => (
+                <PostCard
+                  key={post._id}
+                  post={post}
+                  onPostUpdated={updatePost}
+                />
+              ))}
+
+              {hasMore ? (
+                <Button
+                  variant="outlined"
+                  onClick={loadMorePosts}
+                  disabled={loadingMore}
+                  sx={{ alignSelf: "center", minWidth: 140 }}
+                >
+                  {loadingMore ? (
+                    <CircularProgress size={20} aria-label="Loading more posts" />
+                  ) : (
+                    "Load More"
+                  )}
+                </Button>
+              ) : (
+                <Typography
+                  color="text.secondary"
+                  sx={{ py: 1, textAlign: "center" }}
+                >
+                  You&apos;re all caught up
+                </Typography>
+              )}
+            </>
+          )}
+        </Stack>
+      </Container>
+    </>
   );
 }
 
