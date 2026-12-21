@@ -69,7 +69,7 @@ const getPosts = async (req, res) => {
     const [posts, totalPosts] = await Promise.all([
       Post.find()
         .select("user username text image likes comments createdAt")
-        .sort({ createdAt: -1 })
+        .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
