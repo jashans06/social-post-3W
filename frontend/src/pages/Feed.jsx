@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Box,
   Button,
   CircularProgress,
   Container,
@@ -35,6 +36,8 @@ function Feed() {
   const [errorMessage, setErrorMessage] = useState("");
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [deleteSnackbarOpen, setDeleteSnackbarOpen] = useState(false);
+  const loadMoreRef = useRef(null);
+  const loadingMoreRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,6 +83,7 @@ function Feed() {
   const addPost = (newPost) => {
     setPosts((currentPosts) => addPostToTop(currentPosts, newPost));
     setErrorMessage("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const removePost = (postId) => {
@@ -89,11 +93,12 @@ function Feed() {
     setDeleteSnackbarOpen(true);
   };
 
-  const loadMorePosts = async () => {
-    if (loadingMore || !hasMore) {
+  const loadMorePosts = useCallback(async () => {
+    if (loadingMoreRef.current || !hasMore) {
       return;
     }
 
+    loadingMoreRef.current = true;
     setLoadingMore(true);
     setErrorMessage("");
 
@@ -117,9 +122,29 @@ function Feed() {
         error.response?.data?.message || "Unable to load more posts."
       );
     } finally {
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
-  };
+  }, [currentPage, hasMore]);
+
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !hasMore || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          loadMorePosts();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loadMorePosts]);
 
   return (
     <>
@@ -155,18 +180,21 @@ function Feed() {
               ))}
 
               {hasMore ? (
-                <Button
-                  variant="outlined"
-                  onClick={loadMorePosts}
-                  disabled={loadingMore}
-                  sx={{ alignSelf: "center", minWidth: 140 }}
-                >
-                  {loadingMore ? (
-                    <CircularProgress size={20} aria-label="Loading more posts" />
-                  ) : (
-                    "Load More"
-                  )}
-                </Button>
+                <>
+                  <Box ref={loadMoreRef} aria-hidden="true" sx={{ height: 1 }} />
+                  <Button
+                    variant="outlined"
+                    onClick={loadMorePosts}
+                    disabled={loadingMore}
+                    sx={{ alignSelf: "center", minWidth: 140 }}
+                  >
+                    {loadingMore ? (
+                      <CircularProgress size={20} aria-label="Loading more posts" />
+                    ) : (
+                      "Load More"
+                    )}
+                  </Button>
+                </>
               ) : (
                 <Typography
                   color="text.secondary"
