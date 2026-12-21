@@ -61,18 +61,25 @@ function CommentSection({ post, onPostUpdated }) {
             <Typography variant="body2">
               <Box
                 component="span"
-                sx={{ color: "text.primary", fontWeight: 700, mr: 0.75 }}
+                sx={{ color: "primary.main", fontWeight: 700, mr: 1.25 }}
               >
                 {comment.username}
               </Box>
-              <Box component="span" sx={{ color: "text.secondary" }}>
+              <Box
+                component="span"
+                sx={{ color: "text.primary", fontWeight: 500 }}
+              >
                 {comment.text}
               </Box>
             </Typography>
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ display: "block", mt: 0.25 }}
+              sx={{
+                display: "block",
+                mt: 0.25,
+                color: "text.secondary",
+                fontWeight: 400,
+              }}
             >
               {getTimeAgo(comment.createdAt)}
             </Typography>

@@ -89,14 +89,6 @@ const theme = createTheme({
           borderBottom: `1px solid ${colors.border}`,
           boxShadow: "none",
         },
-        outlined: {
-          borderColor: `${colors.primary}99`,
-          color: colors.primary,
-          "&:hover": {
-            borderColor: colors.primary,
-            backgroundColor: `${colors.primary}12`,
-          },
-        },
       },
     },
     MuiButton: {
@@ -106,6 +98,14 @@ const theme = createTheme({
           fontWeight: 600,
           textTransform: "none",
           boxShadow: "none",
+        },
+        outlined: {
+          borderColor: `${colors.primary}99`,
+          color: colors.primary,
+          "&:hover": {
+            borderColor: colors.primary,
+            backgroundColor: `${colors.primary}12`,
+          },
         },
       },
     },

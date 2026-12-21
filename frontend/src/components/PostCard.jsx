@@ -1,16 +1,28 @@
 import { useState } from "react";
 import {
   Avatar,
+  Alert,
   Box,
+  Button,
   Card,
   CardActions,
   CardContent,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
   Stack,
   Typography,
 } from "@mui/material";
 import ChatBubbleOutlineRoundedIcon from "@mui/icons-material/ChatBubbleOutlineRounded";
+import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import FavoriteBorderRoundedIcon from "@mui/icons-material/FavoriteBorderRounded";
 import FavoriteRoundedIcon from "@mui/icons-material/FavoriteRounded";
 import MoreHorizRoundedIcon from "@mui/icons-material/MoreHorizRounded";
@@ -19,13 +31,22 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { getTimeAgo } from "../utils/timeAgo.js";
 import CommentSection from "./CommentSection.jsx";
 
-function PostCard({ post, onPostUpdated }) {
+function PostCard({ post, onPostUpdated, onDelete }) {
   const { user } = useAuth();
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [likePending, setLikePending] = useState(false);
   const [likeError, setLikeError] = useState("");
+  const [menuAnchor, setMenuAnchor] = useState(null);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deletePending, setDeletePending] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
   const username = post.username || "User";
   const userLiked = (post.likes || []).includes(user?.username);
+  const userId = user?.id || user?._id;
+  const postUserId =
+    typeof post.user === "object" ? post.user?._id || post.user?.id : post.user;
+  const isOwner =
+    userId && postUserId && String(userId) === String(postUserId);
 
   const toggleLike = async () => {
     if (likePending) {
@@ -54,6 +75,33 @@ function PostCard({ post, onPostUpdated }) {
       );
     } finally {
       setLikePending(false);
+    }
+  };
+
+  const openDeleteDialog = () => {
+    setMenuAnchor(null);
+    setDeleteError("");
+    setDeleteDialogOpen(true);
+  };
+
+  const deletePost = async () => {
+    if (deletePending) {
+      return;
+    }
+
+    setDeletePending(true);
+    setDeleteError("");
+
+    try {
+      await api.delete(`/posts/${post._id}`);
+      setDeleteDialogOpen(false);
+      onDelete(post._id);
+    } catch (error) {
+      setDeleteError(
+        error.response?.data?.message || "Unable to delete this post."
+      );
+    } finally {
+      setDeletePending(false);
     }
   };
 
@@ -102,10 +150,15 @@ function PostCard({ post, onPostUpdated }) {
               {getTimeAgo(post.createdAt)}
             </Typography>
           </Box>
-          <MoreHorizRoundedIcon
-            aria-hidden="true"
-            sx={{ mt: 0.5, color: "text.secondary" }}
-          />
+          {isOwner && (
+            <IconButton
+              aria-label="Post options"
+              onClick={(event) => setMenuAnchor(event.currentTarget)}
+              sx={{ color: "text.secondary" }}
+            >
+              <MoreHorizRoundedIcon />
+            </IconButton>
+          )}
         </Stack>
 
         {post.text && (
@@ -224,6 +277,80 @@ function PostCard({ post, onPostUpdated }) {
       {commentsOpen && (
         <CommentSection post={post} onPostUpdated={onPostUpdated} />
       )}
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={() => setMenuAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        sx={{
+          "& .MuiPaper-root": {
+            mt: 1,
+            minWidth: 140,
+            p: 0.5,
+          },
+        }}
+      >
+        <MenuItem
+          onClick={openDeleteDialog}
+          sx={{ borderRadius: "12px", color: "error.main" }}
+        >
+          <ListItemIcon sx={{ minWidth: 36, color: "error.main" }}>
+            <DeleteOutlineRoundedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <Dialog
+        open={deleteDialogOpen}
+        onClose={() => {
+          if (!deletePending) {
+            setDeleteDialogOpen(false);
+          }
+        }}
+        maxWidth="xs"
+        fullWidth
+        aria-labelledby={`delete-post-title-${post._id}`}
+      >
+        <DialogTitle
+          id={`delete-post-title-${post._id}`}
+          sx={{ fontWeight: 800 }}
+        >
+          Delete this post?
+        </DialogTitle>
+        <DialogContent>
+          <Typography color="text.secondary">
+            This can&apos;t be undone.
+          </Typography>
+          {deleteError && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              {deleteError}
+            </Alert>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button
+            onClick={() => setDeleteDialogOpen(false)}
+            disabled={deletePending}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={deletePost}
+            disabled={deletePending}
+          >
+            {deletePending ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "Delete"
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Card>
   );
 }

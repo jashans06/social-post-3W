@@ -5,6 +5,7 @@ import {
   CircularProgress,
   Container,
   Fab,
+  Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
@@ -33,6 +34,7 @@ function Feed() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [deleteSnackbarOpen, setDeleteSnackbarOpen] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,6 +80,13 @@ function Feed() {
   const addPost = (newPost) => {
     setPosts((currentPosts) => addPostToTop(currentPosts, newPost));
     setErrorMessage("");
+  };
+
+  const removePost = (postId) => {
+    setPosts((currentPosts) =>
+      currentPosts.filter((post) => String(post._id) !== String(postId))
+    );
+    setDeleteSnackbarOpen(true);
   };
 
   const loadMorePosts = async () => {
@@ -141,6 +150,7 @@ function Feed() {
                   key={post._id}
                   post={post}
                   onPostUpdated={updatePost}
+                  onDelete={removePost}
                 />
               ))}
 
@@ -196,6 +206,21 @@ function Feed() {
         onClose={() => setCreateDialogOpen(false)}
         onPostCreated={addPost}
       />
+      <Snackbar
+        open={deleteSnackbarOpen}
+        autoHideDuration={3000}
+        onClose={() => setDeleteSnackbarOpen(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setDeleteSnackbarOpen(false)}
+          sx={{ width: "100%", borderRadius: "14px" }}
+        >
+          Post deleted
+        </Alert>
+      </Snackbar>
     </>
   );
 }
