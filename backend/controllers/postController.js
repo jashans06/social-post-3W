@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Post = require("../models/PostModel");
 
 // Create a post with optional text and an optional uploaded image.
@@ -67,7 +68,7 @@ const getPosts = async (req, res) => {
   try {
     const [posts, totalPosts] = await Promise.all([
       Post.find()
-        .select("username text image likes comments createdAt")
+        .select("user username text image likes comments createdAt")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -154,4 +155,37 @@ const addComment = async (req, res) => {
   }
 };
 
-module.exports = { createPost, getPosts, toggleLike, addComment };
+// Delete a post only when it belongs to the authenticated user.
+const deletePost = async (req, res) => {
+  const { id } = req.params;
+
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    return res.status(400).json({ message: "Invalid post id" });
+  }
+
+  try {
+    const post = await Post.findById(id);
+
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    if (post.user.toString() !== req.user._id.toString()) {
+      return res
+        .status(403)
+        .json({ message: "You can only delete your own posts" });
+    }
+
+    await post.deleteOne();
+    return res.json({ message: "Post deleted", id: post._id });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({ message: "Invalid post id" });
+    }
+
+    console.error("Deleting post failed:", error.message);
+    return res.status(500).json({ message: "Unable to delete post" });
+  }
+};
+
+module.exports = { createPost, getPosts, toggleLike, addComment, deletePost };
