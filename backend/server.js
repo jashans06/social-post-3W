@@ -9,8 +9,12 @@ const postRoutes = require("./routes/postRoutes");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const clientOrigin = process.env.CLIENT_URL
+  ? new URL(process.env.CLIENT_URL).origin
+  : "*";
+
 // Use the configured frontend origin, or allow all origins during development.
-app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
+app.use(cors({ origin: clientOrigin }));
 app.use(express.json({ limit: "5mb" }));
 
 // Mount account signup and login endpoints.
